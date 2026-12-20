@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reach My Mac</title>
+<meta name="description" content="Private file access to my Mac from anywhere, through my own Pi. No app, no company.">
+<style>
+  :root{
+    --bg:#0b0f17; --panel:#121826; --panel2:#0e1420; --line:#1e293b;
+    --text:#e7edf5; --muted:#8a99ad; --accent:#4f9cff; --accent2:#22c98a; --warn:#f0b24f;
+    --code:#0a0e16;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(1200px 600px at 70% -10%, #15223a 0%, var(--bg) 55%) no-repeat, var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55; min-height:100vh; padding:32px 18px 80px;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:6px 12px;border-radius:999px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 10px var(--accent2)}
+  h1{font-size:30px;line-height:1.2;margin:18px 0 8px;font-weight:700}
+  .sub{color:var(--muted);font-size:16px;margin:0 0 10px}
+  .tags{display:inline-flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}
+  .tags span{background:rgba(34,201,138,.12);border:1px solid rgba(34,201,138,.35);color:#7ff0c3;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 20px 22px;margin-bottom:18px}
+  .card .big{font-size:13px;color:var(--accent2);font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:0 0 10px}
+  .card h2{font-size:15px;margin:0 0 4px}
+  .card p.hint{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  .codebox{position:relative;background:var(--code);border:1px solid var(--line);border-radius:12px;padding:16px}
+  pre{margin:0;font-size:13.5px;white-space:pre-wrap;word-break:break-word;color:#cfe3ff;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;padding-right:72px}
+  .copy{position:absolute;top:10px;right:10px;background:var(--accent);color:#06101f;border:0;font-weight:700;font-size:12.5px;padding:8px 14px;border-radius:8px;cursor:pointer}
+  .copy.done{background:var(--accent2)}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0}
+  .steps li{counter-increment:s;position:relative;padding:0 0 14px 40px;margin:0}
+  .steps li:last-child{padding-bottom:0}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .steps b{color:#fff}
+  .k{background:#1b2740;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12.5px;font-family:ui-monospace,monospace;color:#cfe3ff}
+  .pill{display:inline-block;background:rgba(34,201,138,.12);border:1px solid rgba(34,201,138,.35);color:#7ff0c3;border-radius:8px;padding:10px 12px;font-size:13.5px;margin-top:4px}
+  .warn{background:rgba(240,178,79,.1);border:1px solid rgba(240,178,79,.35);color:#f3cd8e;border-radius:8px;padding:12px 14px;font-size:13.5px;margin-top:10px}
+  .fill{background:rgba(79,156,255,.1);border:1px dashed rgba(79,156,255,.5);color:#bcd9ff;border-radius:8px;padding:11px 13px;font-size:13px;margin-top:12px}
+  table.t{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
+  table.t td{border:1px solid var(--line);padding:7px 10px}
+  table.t td:first-child{color:var(--muted);width:42%}
+  table.t code{color:#cfe3ff}
+  .foot{color:var(--muted);font-size:12.5px;text-align:center;margin-top:28px;line-height:1.7}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge"><span class="dot"></span> Private &middot; through your own Pi</span>
+  <h1>Reach My Mac</h1>
+  <p class="sub">Get into the Mac's files from anywhere &mdash; browse, view, add, delete. No app on the Mac, no company in the middle.</p>
+  <div class="tags"><span>✓ No app on the Mac</span><span>✓ No company</span><span>✓ Nothing to see</span></div>
+
+  <div class="card">
+    <p class="big">Step 1 &mdash; On the Mac (one line, nothing installed)</p>
+    <p class="hint">Open the <b>Terminal</b> app on the Mac, paste, press Return, type the Mac password when asked.</p>
+    <div class="codebox">
+      <button class="copy">Copy</button>
+      <pre>sudo systemsetup -setremotelogin on; echo "MACNAME: $(scutil --get LocalHostName).local   USER: $(whoami)"</pre>
+    </div>
+    <p class="pill">This only flips on macOS's built-in Remote Login. No icon, no Dock item, nothing in Launchpad. Family sees nothing new.</p>
+    <p class="hint" style="margin-top:12px">It prints a <b>MACNAME</b> (ends in <span class="k">.local</span>) and your <b>USER</b>. You'll use both below.</p>
+  </div>
+
+  <div class="card">
+    <p class="big">Step 2 &mdash; On your home router (once)</p>
+    <p class="hint">Opens one small door to your Pi so you can reach it from outside. Router page → <b>Port Forwarding</b> → add:</p>
+    <table class="t">
+      <tr><td>External port</td><td><code>49222</code></td></tr>
+      <tr><td>Forward to</td><td><code>192.168.0.250</code> &nbsp;port&nbsp; <code>22</code></td></tr>
+      <tr><td>Protocol</td><td><code>TCP</code></td></tr>
+    </table>
+    <p class="hint" style="margin-top:12px">Until this is done, it works on home wifi only. Not sure how? Ask with your router brand.</p>
+  </div>
+
+  <div class="card">
+    <p class="big">Step 3 &mdash; From this laptop / anywhere</p>
+    <p class="hint">In your terminal (or the WinSCP app below). Replace <span class="k">MACNAME</span> and <span class="k">USER</span> with what Step 1 printed.</p>
+    <div class="codebox">
+      <button class="copy">Copy</button>
+      <pre>sftp -J pi@49.204.19.34:49222 USER@MACNAME.local</pre>
+    </div>
+    <div class="fill">On home wifi you can skip the door: <span class="k">sftp -J pi@192.168.0.250 USER@MACNAME.local</span></div>
+    <p class="hint" style="margin-top:14px">Type the Mac password once. Then:</p>
+    <table class="t">
+      <tr><td>See what's there</td><td><code>ls</code> &nbsp;/&nbsp; <code>cd Pictures</code></td></tr>
+      <tr><td>Pull a file to you</td><td><code>get photo.jpg</code></td></tr>
+      <tr><td>Push your file over</td><td><code>put movie.mp4</code></td></tr>
+      <tr><td>Delete</td><td><code>rm old.jpg</code></td></tr>
+      <tr><td>Leave</td><td><code>bye</code></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <p class="big">Nicer: a click-around window (optional)</p>
+    <p class="hint">For browsing photos and videos visually on <b>this</b> PC, install <b>WinSCP</b> (free). In it: Host <span class="k">MACNAME.local</span>, User <span class="k">USER</span>, Mac password; under <b>Advanced → Tunnel / SSH&gt;ProxyJump</b> put <span class="k">pi@49.204.19.34:49222</span>. Then drag files like normal.</p>
+    <p class="hint">Get it: <a href="https://winscp.net/" target="_blank" rel="noopener">winscp.net</a></p>
+  </div>
+
+  <p class="warn">⚠ Your home IP (<b>49.204.19.34</b>) can change over time; if it does, the "away" command breaks until updated. A free name that follows your Pi fixes this for good &mdash; ask to set it up.</p>
+
+  <p class="foot">
+    The Mac and the Pi must be on and online. Keep the Pi on a fixed address.<br>
+    Keep your passwords private. This is your own gear end to end.
+  </p>
+</div>
+
+<script>
+  function flash(b){const o=b.textContent;b.textContent='Copied ✓';b.classList.add('done');setTimeout(()=>{b.textContent=o;b.classList.remove('done');},1600);}
+  document.querySelectorAll('.copy').forEach(btn=>{
+    btn.addEventListener('click',async()=>{
+      const pre=btn.parentElement.querySelector('pre');const text=pre.innerText;
+      try{await navigator.clipboard.writeText(text);flash(btn);}
+      catch(e){const r=document.createRange();r.selectNode(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Ctrl/⌘+C';setTimeout(()=>{btn.textContent='Copy';},2000);}
+    });
+  });
+</script>
+</body>
+</html>
